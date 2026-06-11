@@ -20,6 +20,7 @@
 
         <ui:TitleBar Grid.Row="0"
                      Title="高级 IP 配置"
+                     Icon="Resources/app.ico"
                      ShowMaximize="False"
                      ShowMinimize="False"
                      CanMaximize="False">

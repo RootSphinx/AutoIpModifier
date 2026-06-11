@@ -92,12 +92,8 @@ namespace AutoIpChanger
 
                 await StopContinuousPingAsync();
 
-                // 清理浮窗和托盘
-                Dispatcher.Invoke(() =>
-                {
-                    CloseFloatingWindow();
-                    RemoveTrayIcon();
-                });
+                // 清理浮窗和托盘（CloseFloatingWindow 内部会调用 RemoveTrayIcon）
+                Dispatcher.Invoke(CloseFloatingWindow);
             }
             finally
             {
