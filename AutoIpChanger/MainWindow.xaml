@@ -5,6 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
         Title="IPModifier" Height="510" Width="440"
+        Icon="Resources/app.ico"
         MinWidth="440" MaxWidth="440"
         MinHeight="510" MaxHeight="510"
         WindowStartupLocation="CenterScreen"
@@ -25,12 +26,13 @@
         <ui:TitleBar Grid.Row="0"
                      Title="IPModifier"
                      ShowMaximize="False"
-                     ShowMinimize="False"
+                     ShowMinimize="True"
                      CanMaximize="False">
         </ui:TitleBar>
 
         <Grid Grid.Row="1" Margin="20,8,20,20">
             <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
@@ -146,14 +148,33 @@
                        Click="OpenConfigWindow_Click"/>
         </Grid>
 
-        <ui:Button x:Name="ApplyIpButton" Grid.Row="3" Height="36"
+        <!-- 浮窗模式按钮 -->
+        <Grid Grid.Row="3" Margin="0,8,0,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="8"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <ui:Button Grid.Column="0" Height="34"
+                       HorizontalAlignment="Stretch"
+                       Content="半透明浮窗" Appearance="Secondary"
+                       Icon="{ui:SymbolIcon Symbol=Eye32}"
+                       Click="ShowFloatingStandardButton_Click"/>
+            <ui:Button Grid.Column="2" Height="34"
+                       HorizontalAlignment="Stretch"
+                       Content="穿透浮窗" Appearance="Secondary"
+                       Icon="{ui:SymbolIcon Symbol=Target24}"
+                       Click="ShowFloatingClickThroughButton_Click"/>
+        </Grid>
+
+        <ui:Button x:Name="ApplyIpButton" Grid.Row="4" Height="36"
                    Content="修改 IP" HorizontalAlignment="Stretch"
                    Appearance="Primary"
                    Icon="{ui:SymbolIcon Symbol=Checkmark24}"
                    Click="ApplyIpButton_Click"/>
 
         <!-- 当前状态提示 -->
-        <ui:TextBlock x:Name="StatusText" Grid.Row="4"
+        <ui:TextBlock x:Name="StatusText" Grid.Row="5"
                       Text="提示：输入满3位自动跳转，空格/Tab 导航，子网掩码为255的八位组将被禁用。"
                       Foreground="Gray" TextWrapping="Wrap" Margin="0,10,0,0"/>
         </Grid>
