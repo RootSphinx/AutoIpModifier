@@ -6,7 +6,25 @@
         <Nullable>enable</Nullable>
         <ImplicitUsings>enable</ImplicitUsings>
         <UseWPF>true</UseWPF>
+        <UseWindowsForms>true</UseWindowsForms>
+        <ApplicationIcon>Resources\app.ico</ApplicationIcon>
     </PropertyGroup>
+
+    <ItemGroup>
+        <!-- 抑制 WinForms 隐式全局 using，避免与 WPF 类型冲突 -->
+        <Using Remove="System.Windows.Forms" />
+        <Using Remove="System.Drawing" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <!-- Exclude IconGenerator sub-project from compilation to avoid duplicate assembly attributes -->
+        <Compile Remove="IconGenerator\**\*" />
+        <None Include="IconGenerator\**\*" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <Resource Include="Resources\app.ico" />
+    </ItemGroup>
 
     <ItemGroup>
       <PackageReference Include="WPF-UI" Version="4.3.0" />
