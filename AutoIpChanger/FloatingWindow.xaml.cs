@@ -67,6 +67,7 @@ public partial class FloatingWindow : Window
 
         _hoverTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(150) };
         _hoverTimer.Tick += OnHoverTick;
+        Closed += (_, _) => _hoverTimer.Stop();
 
         ApplyMode(mode);
     }
@@ -135,9 +136,23 @@ public partial class FloatingWindow : Window
     {
         if (_mode != FloatingMode.ClickThrough) return;
 
+        // 窗口关闭/隐藏中 Visual 会断开，跳过本次轮询
+        var source = PresentationSource.FromVisual(this);
+        if (source == null) return;
+
         GetCursorPos(out POINT pt);
-        bool inside = pt.X >= Left && pt.X <= Left + ActualWidth
-                      && pt.Y >= Top && pt.Y <= Top + ActualHeight;
+
+        Point borderOriginWpf = OverlayBorder.PointToScreen(new Point(0, 0));
+        double dpiScaleX = source.CompositionTarget.TransformToDevice.M11;
+        double dpiScaleY = source.CompositionTarget.TransformToDevice.M22;
+
+        double left = borderOriginWpf.X * dpiScaleX;
+        double top = borderOriginWpf.Y * dpiScaleY;
+        double right = left + OverlayBorder.ActualWidth * dpiScaleX;
+        double bottom = top + OverlayBorder.ActualHeight * dpiScaleY;
+
+        bool inside = pt.X >= left && pt.X <= right
+                      && pt.Y >= top && pt.Y <= bottom;
 
         if (inside != _mouseWasInside)
         {
