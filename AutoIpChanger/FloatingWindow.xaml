@@ -1,0 +1,52 @@
+<Window x:Class="AutoIpChanger.FloatingWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        Topmost="True"
+        ShowInTaskbar="False"
+        ResizeMode="NoResize"
+        Width="250" Height="80"
+        WindowStartupLocation="Manual"
+        MouseLeftButtonDown="Window_MouseLeftButtonDown">
+
+    <Border x:Name="OverlayBorder"
+            Background="#CC1A1A2E"
+            BorderBrush="#55FFFFFF"
+            BorderThickness="1"
+            CornerRadius="8"
+            Padding="12,6"
+            MouseRightButtonDown="OverlayBorder_MouseRightButtonDown">
+
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="12" ShadowDepth="2" Opacity="0.5" Color="Black"/>
+        </Border.Effect>
+
+        <StackPanel VerticalAlignment="Center">
+            <!-- 第一行：IP 地址 -->
+            <TextBlock x:Name="IpText"
+                       Foreground="#EEEEEE"
+                       FontSize="18"
+                       FontWeight="Bold"
+                       FontFamily="Consolas"
+                       Text="IP: ---.---.---.---"/>
+
+            <!-- 第二行：延迟 + 丢包 -->
+            <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                <TextBlock x:Name="PingLabel"
+                           Foreground="#AAEEEEEE"
+                           FontSize="12"
+                           Text="---"/>
+                <TextBlock Foreground="#44FFFFFF"
+                           FontSize="12"
+                           Margin="10,0"
+                           Text="|"/>
+                <TextBlock x:Name="LossLabel"
+                           Foreground="#AAEEEEEE"
+                           FontSize="12"
+                           Text="---"/>
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</Window>

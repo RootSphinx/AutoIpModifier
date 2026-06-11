@@ -1,0 +1,41 @@
+<h2>修正方案：文字居中对齐</h2>
+<p class="subtitle">IP 文字位于每个菱形色块的正中心</p>
+
+<div class="mockup" style="margin-bottom:24px">
+  <div class="mockup-header">预览：托盘 (16×16) · 标题栏 (32×32) · 完整图标 (256×256)</div>
+  <div class="mockup-body" style="display:flex;gap:32px;align-items:center;justify-content:center;padding:24px;background:#1e1e2e">
+    <!-- 16x16: rect x=3 w=10 → center=8; rect y=1.5 h=10 → center=6.5 -->
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+      <g transform="rotate(-15 8 6.5)">
+        <rect x="3" y="1.5" width="10" height="10" rx="2" fill="#60CDFF"/>
+        <text x="8" y="8" font-size="4.5" font-weight="bold" fill="white" font-family="Segoe UI" text-anchor="middle" dominant-baseline="central">IP</text>
+      </g>
+      <g transform="rotate(15 8 9.5)">
+        <rect x="3" y="4.5" width="10" height="10" rx="2" fill="#0066CC"/>
+        <text x="8" y="9.5" font-size="4.5" font-weight="bold" fill="white" font-family="Segoe UI" text-anchor="middle" dominant-baseline="central">IP</text>
+      </g>
+    </svg>
+    <!-- 32x32: rect x=6 w=20 → center=16 -->
+    <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+      <g transform="rotate(-15 16 13)">
+        <rect x="6" y="3" width="20" height="20" rx="4" fill="#60CDFF"/>
+        <text x="16" y="13" font-size="8.5" font-weight="bold" fill="white" font-family="Segoe UI" text-anchor="middle" dominant-baseline="central">IP</text>
+      </g>
+      <g transform="rotate(15 16 19)">
+        <rect x="6" y="9" width="20" height="20" rx="4" fill="#0066CC"/>
+        <text x="16" y="19" font-size="8.5" font-weight="bold" fill="white" font-family="Segoe UI" text-anchor="middle" dominant-baseline="central">IP</text>
+      </g>
+    </svg>
+    <!-- 256x256: rect x=48 w=160 → center=128 -->
+    <svg width="64" height="64" viewBox="0 0 256 256" fill="none">
+      <g transform="rotate(-15 128 104)">
+        <rect x="48" y="24" width="160" height="160" rx="32" fill="#60CDFF"/>
+        <text x="128" y="104" font-size="68" font-weight="bold" fill="white" font-family="Segoe UI" text-anchor="middle" dominant-baseline="central">IP</text>
+      </g>
+      <g transform="rotate(15 128 152)">
+        <rect x="48" y="72" width="160" height="160" rx="32" fill="#0078D4"/>
+        <text x="128" y="152" font-size="68" font-weight="bold" fill="white" font-family="Segoe UI" text-anchor="middle" dominant-baseline="central">IP</text>
+      </g>
+    </svg>
+  </div>
+</div>

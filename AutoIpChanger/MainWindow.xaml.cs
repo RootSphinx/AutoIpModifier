@@ -24,6 +24,8 @@ namespace AutoIpChanger
         private bool _isClosing;
         private readonly Queue<long?> _pingHistory = new();
         private string? _lastPingSourceIp;
+        private FloatingWindow? _floatingWindow;
+        private System.Windows.Forms.NotifyIcon? _trayIcon;
         private const string PingTargetIp = "8.8.8.8";
         private const int PingTimeoutMilliseconds = 1000;
 
@@ -89,6 +91,13 @@ namespace AutoIpChanger
                 }
 
                 await StopContinuousPingAsync();
+
+                // 清理浮窗和托盘
+                Dispatcher.Invoke(() =>
+                {
+                    CloseFloatingWindow();
+                    RemoveTrayIcon();
+                });
             }
             finally
             {
@@ -449,6 +458,12 @@ namespace AutoIpChanger
             App.Log(result.Success
                 ? $"PING {PingTargetIp} source={_lastPingSourceIp} result=成功 latency={result.LatencyMilliseconds!.Value}ms avg={successfulPings.Average():0}ms loss={lossRate:0.#}% ({lostPackets}/{_pingHistory.Count})"
                 : $"PING {PingTargetIp} source={_lastPingSourceIp} result=超时 loss={lossRate:0.#}% ({lostPackets}/{_pingHistory.Count})");
+
+            // 同步更新浮窗
+            _floatingWindow?.UpdateInfo(
+                _lastPingSourceIp ?? "--",
+                PingLatencyText.Text,
+                PacketLossText.Text);
         }
 
         private void RandomIpButton_Click(object sender, RoutedEventArgs e)
@@ -655,6 +670,150 @@ namespace AutoIpChanger
             AutoConfigButton.Appearance = _autoModifier.State
                 ? Wpf.Ui.Controls.ControlAppearance.Success
                 : Wpf.Ui.Controls.ControlAppearance.Secondary;
+        }
+
+        // ═══════════════════════════════════════════
+        // 浮窗模式
+        // ═══════════════════════════════════════════
+        private void ShowFloatingStandardButton_Click(object sender, RoutedEventArgs e)
+        {
+            ShowOrSwitchFloatingWindow(FloatingMode.Standard);
+        }
+
+        private void ShowFloatingClickThroughButton_Click(object sender, RoutedEventArgs e)
+        {
+            ShowOrSwitchFloatingWindow(FloatingMode.ClickThrough);
+        }
+
+        private void ShowOrSwitchFloatingWindow(FloatingMode mode)
+        {
+            if (_floatingWindow == null)
+            {
+                _floatingWindow = new FloatingWindow(mode);
+                _floatingWindow.Closed += FloatingWindow_Closed;
+                _floatingWindow.Show();
+
+                // 隐藏主窗口
+                Hide();
+
+                CreateTrayIcon();
+                StatusText.Text = mode == FloatingMode.Standard
+                    ? "浮窗已开启：标准模式（可交互、右键关闭）"
+                    : "浮窗已开启：穿透模式（鼠标可穿透、托盘控制）";
+                App.Log($"浮窗已创建，模式={mode}");
+
+                // 立即推送当前数据
+                _floatingWindow.UpdateInfo(
+                    _lastPingSourceIp ?? "--",
+                    PingLatencyText.Text,
+                    PacketLossText.Text);
+            }
+            else if (_floatingWindow.CurrentMode != mode)
+            {
+                _floatingWindow.SwitchMode(mode);
+                StatusText.Text = mode == FloatingMode.Standard
+                    ? "浮窗已切换：标准模式"
+                    : "浮窗已切换：穿透模式";
+                App.Log($"浮窗已切换模式为 {mode}");
+            }
+            else
+            {
+                // 同模式按钮再次点击 → 关闭
+                CloseFloatingWindow();
+            }
+        }
+
+        private void FloatingWindow_Closed(object? sender, EventArgs e)
+        {
+            _floatingWindow = null;
+            RemoveTrayIcon();
+            ShowMainWindow();
+            StatusText.Text = "浮窗已关闭";
+            App.Log("浮窗已关闭（窗口事件）");
+        }
+
+        private void CloseFloatingWindow()
+        {
+            if (_floatingWindow != null)
+            {
+                _floatingWindow.Closed -= FloatingWindow_Closed;
+                _floatingWindow.Close();
+                _floatingWindow = null;
+            }
+            RemoveTrayIcon();
+            ShowMainWindow();
+            StatusText.Text = "浮窗已关闭";
+            App.Log("浮窗已关闭（手动）");
+        }
+
+        // ═══════════════════════════════════════════
+        // 系统托盘（WinForms NotifyIcon，完全限定名）
+        // ═══════════════════════════════════════════
+        private void CreateTrayIcon()
+        {
+            if (_trayIcon != null) return;
+
+            System.Drawing.Icon appIcon;
+            try
+            {
+                appIcon = System.Drawing.Icon.ExtractAssociatedIcon(
+                    System.Reflection.Assembly.GetExecutingAssembly().Location)
+                    ?? System.Drawing.SystemIcons.Application;
+            }
+            catch
+            {
+                appIcon = System.Drawing.SystemIcons.Application;
+            }
+
+            var contextMenu = new System.Windows.Forms.ContextMenuStrip();
+            contextMenu.Items.Add("返回正常模式", null, (_, _) => ReturnToNormal());
+            contextMenu.Items.Add(new System.Windows.Forms.ToolStripSeparator());
+            contextMenu.Items.Add("退出程序", null, (_, _) => ExitApplication());
+
+            _trayIcon = new System.Windows.Forms.NotifyIcon
+            {
+                Icon = appIcon,
+                Text = "AutoIpChanger - 浮窗模式",
+                Visible = true,
+                ContextMenuStrip = contextMenu
+            };
+
+            _trayIcon.DoubleClick += (_, _) => ReturnToNormal();
+
+            App.Log("系统托盘图标已创建");
+        }
+
+        private void RemoveTrayIcon()
+        {
+            if (_trayIcon == null) return;
+
+            _trayIcon.Visible = false;
+            _trayIcon.Dispose();
+            _trayIcon = null;
+
+            App.Log("系统托盘图标已移除");
+        }
+
+        private void ReturnToNormal()
+        {
+            CloseFloatingWindow();
+            ShowMainWindow();
+        }
+
+        private void ShowMainWindow()
+        {
+            Show();
+            WindowState = WindowState.Normal;
+            Activate();
+            ShowInTaskbar = true;
+            StatusText.Text = "已返回正常模式";
+            App.Log("已返回正常模式");
+        }
+
+        private void ExitApplication()
+        {
+            RemoveTrayIcon();
+            _ = ShutdownCurrentInstanceAsync("托盘退出");
         }
     }
 }

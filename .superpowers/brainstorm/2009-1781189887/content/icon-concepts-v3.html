@@ -1,0 +1,49 @@
+<h2>修正方案：IP 在方块中心</h2>
+<p class="subtitle">每个菱形色块各自居中显示 "IP"，而不是图标整体居中</p>
+
+<div class="mockup" style="margin-bottom:24px">
+  <div class="mockup-header">预览：托盘 (16×16) · 标题栏 (32×32) · 完整图标 (256×256)</div>
+  <div class="mockup-body" style="display:flex;gap:32px;align-items:center;justify-content:center;padding:24px;background:#1e1e2e">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+      <!-- 下层浅蓝菱形 -->
+      <g transform="rotate(-15 8 6.5)">
+        <rect x="3" y="1.5" width="10" height="10" rx="2" fill="#60CDFF"/>
+        <text x="3" y="8.5" font-size="4.2" font-weight="bold" fill="white" font-family="Segoe UI" text-anchor="middle">IP</text>
+      </g>
+      <!-- 上层深蓝菱形 -->
+      <g transform="rotate(15 8 9.5)">
+        <rect x="3" y="4.5" width="10" height="10" rx="2" fill="#0066CC"/>
+        <text x="3" y="11.5" font-size="4.2" font-weight="bold" fill="white" font-family="Segoe UI" text-anchor="middle">IP</text>
+      </g>
+    </svg>
+    <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+      <g transform="rotate(-15 16 13)">
+        <rect x="6" y="3" width="20" height="20" rx="4" fill="#60CDFF"/>
+        <text x="6" y="17" font-size="8" font-weight="bold" fill="white" font-family="Segoe UI" text-anchor="middle">IP</text>
+      </g>
+      <g transform="rotate(15 16 19)">
+        <rect x="6" y="9" width="20" height="20" rx="4" fill="#0066CC"/>
+        <text x="6" y="23" font-size="8" font-weight="bold" fill="white" font-family="Segoe UI" text-anchor="middle">IP</text>
+      </g>
+    </svg>
+    <svg width="64" height="64" viewBox="0 0 256 256" fill="none">
+      <g transform="rotate(-15 128 104)">
+        <rect x="48" y="24" width="160" height="160" rx="32" fill="#60CDFF"/>
+        <text x="48" y="137" font-size="64" font-weight="bold" fill="white" font-family="Segoe UI" text-anchor="middle">IP</text>
+      </g>
+      <g transform="rotate(15 128 152)">
+        <rect x="48" y="72" width="160" height="160" rx="32" fill="#0078D4"/>
+        <text x="48" y="185" font-size="64" font-weight="bold" fill="white" font-family="Segoe UI" text-anchor="middle">IP</text>
+      </g>
+    </svg>
+  </div>
+</div>
+
+<div class="section">
+  <h3>设计要点</h3>
+  <ul>
+    <li>每个菱形各自有 "IP" 文字居中于色块内部</li>
+    <li>上层深蓝 + 下层浅蓝，交错叠放产生层次</li>
+    <li>文字跟随菱形旋转，保持视觉一致性</li>
+  </ul>
+</div>
