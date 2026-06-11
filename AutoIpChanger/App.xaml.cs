@@ -3,6 +3,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows;
+using AutoIpChanger.Services;
 
 namespace AutoIpChanger;
 
@@ -11,9 +12,16 @@ namespace AutoIpChanger;
 /// </summary>
 public partial class App : Application
 {
+    private static bool _debugConsoleEnabled;
+
     protected override void OnStartup(StartupEventArgs e)
     {
-        InitializeConsole();
+        _debugConsoleEnabled = StartupArguments.IsDebugEnabled();
+        if (_debugConsoleEnabled)
+        {
+            InitializeConsole();
+        }
+
         Log("程序启动");
         if (e.Args.Length > 0)
         {
@@ -25,6 +33,11 @@ public partial class App : Application
 
     internal static void Log(string message)
     {
+        if (!_debugConsoleEnabled)
+        {
+            return;
+        }
+
         Console.WriteLine($"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {message}");
     }
 

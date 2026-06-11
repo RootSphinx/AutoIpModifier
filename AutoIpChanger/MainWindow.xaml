@@ -1,11 +1,12 @@
 ﻿<Window x:Class="AutoIpChanger.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="IP 快速编辑" Height="385" Width="460"
+        Title="IPModifier" Height="420" Width="460"
         WindowStartupLocation="CenterScreen"
         ResizeMode="NoResize">
     <Grid Margin="20">
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
@@ -87,17 +88,26 @@
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="10"/>
                 <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="10"/>
+                <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
-            <Button x:Name="ApplyIpButton" Grid.Column="0" Content="修改 IP"
-                    Click="ApplyIpButton_Click"/>
-            <Button x:Name="ElevateButton" Grid.Column="2" Content="提权"
+
+            <Button x:Name="ElevateButton" Grid.Column="0" Content="提权"
                     Click="ElevateButton_Click"/>
-            <Button Grid.Column="4" Content="打开高级配置"
+            <Button Grid.Column="2" Height="30" Content="随机 IP"
+                    Click="RandomIpButton_Click"/>
+            <Button x:Name="AutoConfigButton" Grid.Column="4" Content="开启自动配置"
+                    Click="AutoConfigButton_Click"/>
+            <Button Grid.Column="6" Content="打开高级配置"
                     Click="OpenConfigWindow_Click"/>
         </Grid>
-
+        
+        <Grid Grid.Row="3" Margin="0,10,0,0">
+            <Button x:Name="ApplyIpButton" Grid.Column="0" Height="30" Content="修改 IP"
+                    Click="ApplyIpButton_Click"/>
+        </Grid>
         <!-- 当前状态提示 -->
-        <TextBlock x:Name="StatusText" Grid.Row="3" Text="提示：输入满3位自动跳转，空格/Tab 导航，子网掩码为255的八位组将被禁用。"
+        <TextBlock x:Name="StatusText" Grid.Row="4" Text="提示：输入满3位自动跳转，空格/Tab 导航，子网掩码为255的八位组将被禁用。"
                    Foreground="Gray" TextWrapping="Wrap" Margin="0,10,0,0"/>
     </Grid>
 </Window>
