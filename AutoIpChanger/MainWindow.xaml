@@ -1,22 +1,48 @@
-﻿<Window x:Class="AutoIpChanger.MainWindow"
+<ui:FluentWindow x:Class="AutoIpChanger.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="IPModifier" Height="420" Width="460"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+        Title="IPModifier" Height="510" Width="440"
+        MinWidth="440" MaxWidth="440"
+        MinHeight="510" MaxHeight="510"
         WindowStartupLocation="CenterScreen"
-        ResizeMode="NoResize">
-    <Grid Margin="20">
+        ResizeMode="NoResize"
+        WindowCornerPreference="Round"
+        ExtendsContentIntoTitleBar="True"
+        WindowBackdropType="Mica">
+    <WindowChrome.WindowChrome>
+        <WindowChrome ResizeBorderThickness="0" GlassFrameThickness="-1" />
+    </WindowChrome.WindowChrome>
+
+    <Grid>
         <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
+        <ui:TitleBar Grid.Row="0"
+                     Title="IPModifier"
+                     ShowMaximize="False"
+                     ShowMinimize="False"
+                     CanMaximize="False">
+        </ui:TitleBar>
+
+        <Grid Grid.Row="1" Margin="20,8,20,20">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
         <!-- IP 输入区域 -->
-        <Border Grid.Row="0" BorderBrush="Gray" BorderThickness="1" Padding="10" CornerRadius="4">
-            <StackPanel>
-                <Label Content="IP 地址" FontWeight="Bold"/>
+        <ui:CardControl Grid.Row="0" Margin="0,0,0,12" HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Center">
+            <StackPanel Margin="5,1,5,1">
+                <ui:TextBlock Text="IP 地址" FontWeight="Bold" Margin="0,0,0,8"/>
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
@@ -27,28 +53,33 @@
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
-                    <TextBox x:Name="IpPart1" Grid.Column="0" MaxLength="3"
-                             PreviewKeyDown="IpPart_PreviewKeyDown"
-                             TextChanged="IpPart_TextChanged"/>
-                    <TextBlock Grid.Column="1" Text="." FontSize="20" VerticalAlignment="Center"/>
-                    <TextBox x:Name="IpPart2" Grid.Column="2" MaxLength="3"
-                             PreviewKeyDown="IpPart_PreviewKeyDown"
-                             TextChanged="IpPart_TextChanged"/>
-                    <TextBlock Grid.Column="3" Text="." FontSize="20" VerticalAlignment="Center"/>
-                    <TextBox x:Name="IpPart3" Grid.Column="4" MaxLength="3"
-                             PreviewKeyDown="IpPart_PreviewKeyDown"
-                             TextChanged="IpPart_TextChanged"/>
-                    <TextBlock Grid.Column="5" Text="." FontSize="20" VerticalAlignment="Center"/>
-                    <TextBox x:Name="IpPart4" Grid.Column="6" MaxLength="3"
-                             PreviewKeyDown="IpPart_PreviewKeyDown"
-                             TextChanged="IpPart_TextChanged"/>
+                    <ui:TextBox x:Name="IpPart1" Grid.Column="0" MaxLength="3"
+                                TextAlignment="Left" HorizontalContentAlignment="Stretch"
+                                PreviewKeyDown="IpPart_PreviewKeyDown"
+                                TextChanged="IpPart_TextChanged"/>
+                    <ui:TextBlock Grid.Column="1" Text="." FontSize="20" VerticalAlignment="Center" Margin="4,0"/>
+                    <ui:TextBox x:Name="IpPart2" Grid.Column="2" MaxLength="3"
+                                TextAlignment="Left" HorizontalContentAlignment="Stretch"
+                                PreviewKeyDown="IpPart_PreviewKeyDown"
+                                TextChanged="IpPart_TextChanged"/>
+                    <ui:TextBlock Grid.Column="3" Text="." FontSize="20" VerticalAlignment="Center" Margin="4,0"/>
+                    <ui:TextBox x:Name="IpPart3" Grid.Column="4" MaxLength="3"
+                                TextAlignment="Left" HorizontalContentAlignment="Stretch"
+                                PreviewKeyDown="IpPart_PreviewKeyDown"
+                                TextChanged="IpPart_TextChanged"/>
+                    <ui:TextBlock Grid.Column="5" Text="." FontSize="20" VerticalAlignment="Center" Margin="4,0"/>
+                    <ui:TextBox x:Name="IpPart4" Grid.Column="6" MaxLength="3"
+                                TextAlignment="Left" HorizontalContentAlignment="Stretch"
+                                PreviewKeyDown="IpPart_PreviewKeyDown"
+                                TextChanged="IpPart_TextChanged"/>
                 </Grid>
             </StackPanel>
-        </Border>
+        </ui:CardControl>
 
         <!-- Ping 状态 -->
-        <Border Grid.Row="1" BorderBrush="Gray" BorderThickness="1" Padding="10" CornerRadius="4" Margin="0,15,0,0">
-            <Grid>
+        <ui:CardControl Grid.Row="1" Margin="0,0,0,12" HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Left">
+            <Grid Margin="5,1,5,1">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
@@ -60,54 +91,71 @@
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
 
-                <TextBlock x:Name="PingTargetText" Grid.Row="0" Grid.ColumnSpan="2" Text="Ping 8.8.8.8" FontWeight="Bold"/>
+                <ui:TextBlock x:Name="PingTargetText" Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2"
+                              Text="Ping 8.8.8.8" FontWeight="Bold"/>
 
                 <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,8,10,0">
-                    <TextBlock Text="延迟" Foreground="Gray"/>
-                    <TextBlock x:Name="PingLatencyText" Text="检测中" FontSize="18" FontWeight="SemiBold"/>
+                    <ui:TextBlock Text="延迟" Foreground="Gray"/>
+                    <ui:TextBlock x:Name="PingLatencyText" Text="检测中" FontSize="18" FontWeight="SemiBold"/>
                 </StackPanel>
 
                 <StackPanel Grid.Row="1" Grid.Column="1" Margin="10,8,0,0">
-                    <TextBlock Text="丢包率" Foreground="Gray"/>
-                    <TextBlock x:Name="PacketLossText" Text="检测中" FontSize="18" FontWeight="SemiBold"/>
+                    <ui:TextBlock Text="丢包率" Foreground="Gray"/>
+                    <ui:TextBlock x:Name="PacketLossText" Text="检测中" FontSize="18" FontWeight="SemiBold"/>
                 </StackPanel>
 
-                <TextBlock x:Name="CurrentIpText" Grid.Row="2" Grid.ColumnSpan="2"
-                           Text="当前 IP: 检测中" Foreground="Gray" Margin="0,8,0,0"/>
+                <ui:TextBlock x:Name="CurrentIpText" Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2"
+                              Text="当前 IP: 检测中" Foreground="Gray" Margin="0,8,0,0"/>
 
-                <TextBlock x:Name="LastPingResultText" Grid.Row="3" Grid.ColumnSpan="2"
-                           Text="最近一次: 检测中" Foreground="Gray" Margin="0,4,0,0"/>
+                <ui:TextBlock x:Name="LastPingResultText" Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2"
+                              Text="最近一次: 检测中" Foreground="Gray" Margin="0,4,0,0"/>
             </Grid>
-        </Border>
+        </ui:CardControl>
 
         <!-- 操作按钮 -->
-        <Grid Grid.Row="2" Margin="0,15,0,0">
+        <Grid Grid.Row="2" Margin="0,0,0,8">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="10"/>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="10"/>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="10"/>
+                <ColumnDefinition Width="8"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
 
-            <Button x:Name="ElevateButton" Grid.Column="0" Content="提权"
-                    Click="ElevateButton_Click"/>
-            <Button Grid.Column="2" Height="30" Content="随机 IP"
-                    Click="RandomIpButton_Click"/>
-            <Button x:Name="AutoConfigButton" Grid.Column="4" Content="开启自动配置"
-                    Click="AutoConfigButton_Click"/>
-            <Button Grid.Column="6" Content="打开高级配置"
-                    Click="OpenConfigWindow_Click"/>
+            <ui:Button x:Name="ElevateButton" Grid.Row="0" Grid.Column="0" Height="34"
+                       HorizontalAlignment="Stretch"
+                       Content="提权" Appearance="Info"
+                       Icon="{ui:SymbolIcon Symbol=Shield24}"
+                       Click="ElevateButton_Click"/>
+            <ui:Button Grid.Row="0" Grid.Column="2" Height="34"
+                       HorizontalAlignment="Stretch"
+                       Content="随机 IP" Appearance="Secondary"
+                       Icon="{ui:SymbolIcon Symbol=ArrowShuffle24}"
+                       Click="RandomIpButton_Click"/>
+            <ui:Button x:Name="AutoConfigButton" Grid.Row="1" Grid.Column="0" Height="34"
+                       HorizontalAlignment="Stretch" Margin="0,8,0,0"
+                       Content="开启自动配置" Appearance="Secondary"
+                       Icon="{ui:SymbolIcon Symbol=Play24}"
+                       Click="AutoConfigButton_Click"/>
+            <ui:Button Grid.Row="1" Grid.Column="2" Height="34"
+                       HorizontalAlignment="Stretch" Margin="0,8,0,0"
+                       Content="打开高级配置" Appearance="Secondary"
+                       Icon="{ui:SymbolIcon Symbol=Settings24}"
+                       Click="OpenConfigWindow_Click"/>
         </Grid>
-        
-        <Grid Grid.Row="3" Margin="0,10,0,0">
-            <Button x:Name="ApplyIpButton" Grid.Column="0" Height="30" Content="修改 IP"
-                    Click="ApplyIpButton_Click"/>
-        </Grid>
+
+        <ui:Button x:Name="ApplyIpButton" Grid.Row="3" Height="36"
+                   Content="修改 IP" HorizontalAlignment="Stretch"
+                   Appearance="Primary"
+                   Icon="{ui:SymbolIcon Symbol=Checkmark24}"
+                   Click="ApplyIpButton_Click"/>
+
         <!-- 当前状态提示 -->
-        <TextBlock x:Name="StatusText" Grid.Row="4" Text="提示：输入满3位自动跳转，空格/Tab 导航，子网掩码为255的八位组将被禁用。"
-                   Foreground="Gray" TextWrapping="Wrap" Margin="0,10,0,0"/>
+        <ui:TextBlock x:Name="StatusText" Grid.Row="4"
+                      Text="提示：输入满3位自动跳转，空格/Tab 导航，子网掩码为255的八位组将被禁用。"
+                      Foreground="Gray" TextWrapping="Wrap" Margin="0,10,0,0"/>
+        </Grid>
     </Grid>
-</Window>
+</ui:FluentWindow>

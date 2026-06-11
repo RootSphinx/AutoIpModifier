@@ -6,10 +6,11 @@ using System.Windows;
 using System.Windows.Controls;
 using AutoIpChanger.Script;
 using AutoIpChanger.Script.Save;
+using TextBox = Wpf.Ui.Controls.TextBox;
 
 namespace AutoIpChanger
 {
-    public partial class ConfigWindow : Window
+    public partial class ConfigWindow : Wpf.Ui.Controls.FluentWindow
     {
         private Config _originalConfig;
 

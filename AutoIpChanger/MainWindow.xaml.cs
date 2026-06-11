@@ -4,17 +4,17 @@ using System.ComponentModel;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
-using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
 using AutoIpChanger.Script;
 using AutoIpChanger.Script.Save;
 using AutoIpChanger.Services;
+using TextBox = Wpf.Ui.Controls.TextBox;
 
 namespace AutoIpChanger
 {
-    public partial class MainWindow : Window
+    public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
     {
         private Config _currentConfig = null!;
         private bool _updatingIpFields;
@@ -155,7 +155,7 @@ namespace AutoIpChanger
             IpPart4.IsEnabled = maskBytes[3] != 255;
         }
 
-        private void IpPart_TextChanged(object sender, TextChangedEventArgs e)
+        private void IpPart_TextChanged(object sender, System.Windows.Controls.TextChangedEventArgs e)
         {
             if (_updatingIpFields) return;
 
@@ -321,7 +321,7 @@ namespace AutoIpChanger
 
             int? sourceIp = NetworkAdapterService.GetSystemIp(_currentConfig.Interface, allowFallback: false);
 
-            PingTargetText.Text = $"Ping {PingTargetIp} ({_currentConfig.Interface})";
+            PingTargetText.Text = $"Ping {PingTargetIp} ({_currentConfig.Interface}, 最近 {_pingHistory.Count}/10 次)";
             if (sourceIp == null)
             {
                 await StopContinuousPingAsync();
@@ -371,6 +371,7 @@ namespace AutoIpChanger
             _pingHistory.Clear();
             _lastPingSourceIp = null;
             UpdateCurrentIpText();
+            PingTargetText.Text = $"Ping {PingTargetIp} ({_currentConfig.Interface}, 最近 0/10 次)";
             PingLatencyText.Text = "无接口 IP";
             PacketLossText.Text = "100%";
             PacketLossText.Foreground = Brushes.Red;
@@ -650,7 +651,10 @@ namespace AutoIpChanger
                 return;
             }
             _autoModifier.Switch();
-            AutoConfigButton.Content = _autoModifier.State ? "停止自动配置" : "开始自动配置";
+            AutoConfigButton.Content = _autoModifier.State ? "停止自动配置" : "开启自动配置";
+            AutoConfigButton.Appearance = _autoModifier.State
+                ? Wpf.Ui.Controls.ControlAppearance.Success
+                : Wpf.Ui.Controls.ControlAppearance.Secondary;
         }
     }
 }
