@@ -1,4 +1,4 @@
-﻿using System.Collections.Concurrent;
+using System.Collections.Concurrent;
 
 namespace AutoIpChanger.Services;
 
@@ -12,10 +12,12 @@ public sealed class AutoModifyService : IAsyncDisposable
     private Task? _loopTask;
     private bool _isExecuting;
     private DateTime _lastExecuteAt = DateTime.MinValue;
+    private volatile bool _isApipa;
 
     public bool State { get; private set; }
+    public bool AutoModifyOnApipa { get; set; } = true;
     internal Action<PingResult>? PingResultReceived;
-    public required Func<Task> ExecuteAction;
+    public Func<Task>? ExecuteAction { get; set; }
 
     public void Switch()
     {
@@ -110,6 +112,11 @@ public sealed class AutoModifyService : IAsyncDisposable
             return false;
         }
 
+        if (AutoModifyOnApipa && _isApipa)
+        {
+            return true;
+        }
+
         int total = _pingResults.Count;
         return total >= 10 && _pingResults.Count(success => !success) / (float)total > 0.3f;
     }
@@ -123,7 +130,10 @@ public sealed class AutoModifyService : IAsyncDisposable
         try
         {
             App.Log("自动配置触发修改 IP");
-            await ExecuteAction.Invoke();
+            if (ExecuteAction != null)
+            {
+                await ExecuteAction.Invoke();
+            }
         }
         catch (Exception ex)
         {
@@ -148,6 +158,7 @@ public sealed class AutoModifyService : IAsyncDisposable
         }
 
         _pingResults.Enqueue(result.Success);
+        _isApipa = result.IsApipa;
     }
 
     public AutoModifyService()
@@ -163,6 +174,7 @@ public sealed class AutoModifyService : IAsyncDisposable
 
     public void Reset()
     {
+        _isApipa = false;
         while (_pingResults.TryDequeue(out _))
         {
         }

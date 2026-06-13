@@ -1,4 +1,4 @@
-﻿#nullable enable
+#nullable enable
 using System.Text.Json.Serialization;
 
 namespace AutoIpChanger.Script;
@@ -13,7 +13,8 @@ public class Config
     public int Dns1 { get; set; }
     public int Dns2 { get; set; }
     public string Interface { get; set; } = "以太网";
-    public List<int> BlackedIp { get; set; }= [];
+    public List<int> BlackedIp { get; set; } = new List<int>();
+    public bool AutoModifyOnApipa { get; set; } = true;
     
     public Config()
     {
@@ -30,7 +31,7 @@ public class Config
             Dns1 = IpToInt(8, 8, 8, 8),
             Dns2 = IpToInt(8, 8, 4, 4),
             Interface = "以太网",
-            BlackedIp = [IpToInt(192, 168, 1, 200)]
+            BlackedIp = new List<int> { IpToInt(192, 168, 1, 200) }
         };
     }
 

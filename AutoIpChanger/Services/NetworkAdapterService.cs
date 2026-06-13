@@ -21,7 +21,7 @@ internal static class NetworkAdapterService
 
         var orderedAdapters = matchedAdapter != null
             ? new[] { matchedAdapter }.AsEnumerable()
-            : allowFallback ? adapters : [];
+            : allowFallback ? adapters : Enumerable.Empty<NetworkInterface>();
 
         foreach (var adapter in orderedAdapters)
         {

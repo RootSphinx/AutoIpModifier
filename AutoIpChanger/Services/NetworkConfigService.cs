@@ -78,16 +78,14 @@ internal static class NetworkConfigService
             process.StartInfo.RedirectStandardOutput = true;
             process.StartInfo.RedirectStandardError = true;
 
-            foreach (string argument in arguments)
-            {
-                process.StartInfo.ArgumentList.Add(argument);
-            }
+            string argumentsText = string.Join(" ", arguments.Select(arg => $"\"{arg}\""));
+            process.StartInfo.Arguments = argumentsText;
 
-            App.Log($"执行 netsh {string.Join(" ", arguments)}");
+            App.Log($"执行 netsh {argumentsText}");
             process.Start();
             string output = await process.StandardOutput.ReadToEndAsync();
             string error = await process.StandardError.ReadToEndAsync();
-            await process.WaitForExitAsync();
+            process.WaitForExit();
 
             string text = (output + Environment.NewLine + error).Trim();
             return (process.ExitCode == 0, text);

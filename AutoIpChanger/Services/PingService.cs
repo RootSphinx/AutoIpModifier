@@ -7,7 +7,15 @@ internal sealed record PingResult(
     bool Success,
     long? LatencyMilliseconds,
     string RawLine,
-    DateTime Timestamp);
+    DateTime Timestamp,
+    bool IsApipa = false)
+{
+    public bool Success { get; } = Success;
+    public long? LatencyMilliseconds { get; } = LatencyMilliseconds;
+    public string RawLine { get; } = RawLine;
+    public DateTime Timestamp { get; } = Timestamp;
+    public bool IsApipa { get; } = IsApipa;
+}
 
 internal sealed class ContinuousPingSession : IAsyncDisposable
 {
@@ -15,6 +23,7 @@ internal sealed class ContinuousPingSession : IAsyncDisposable
     private Process? _process;
     private CancellationTokenSource? _cancellationTokenSource;
     private Task? _readTask;
+    private bool _isApipa;
 
     public bool IsRunning => _process is { HasExited: false };
 
@@ -31,18 +40,15 @@ internal sealed class ContinuousPingSession : IAsyncDisposable
         }
 
         _cancellationTokenSource = new CancellationTokenSource();
+        _isApipa = sourceIp?.StartsWith("169.") ?? false;
         var process = new Process();
         process.StartInfo.FileName = "ping.exe";
         process.StartInfo.UseShellExecute = false;
         process.StartInfo.CreateNoWindow = true;
         process.StartInfo.RedirectStandardOutput = true;
         process.StartInfo.RedirectStandardError = true;
-        process.StartInfo.ArgumentList.Add("-t");
-        process.StartInfo.ArgumentList.Add("-w");
-        process.StartInfo.ArgumentList.Add(timeoutMilliseconds.ToString());
-        process.StartInfo.ArgumentList.Add("-S");
-        process.StartInfo.ArgumentList.Add(sourceIp);
-        process.StartInfo.ArgumentList.Add(targetIp);
+        string argumentsText = $"-t -w {timeoutMilliseconds} -S {sourceIp} {targetIp}";
+        process.StartInfo.Arguments = argumentsText;
 
         process.Start();
         _process = process;
@@ -65,13 +71,20 @@ internal sealed class ContinuousPingSession : IAsyncDisposable
         {
             if (process is { HasExited: false })
             {
-                process.Kill(entireProcessTree: true);
-                await process.WaitForExitAsync().WaitAsync(StopTimeout);
+                try
+                {
+                    process.Kill();
+                }
+                catch (InvalidOperationException)
+                {
+                }
+
+                bool exited = process.WaitForExit((int)StopTimeout.TotalMilliseconds);
+                if (!exited)
+                {
+                    App.Log("等待持续 ping 进程退出超时");
+                }
             }
-        }
-        catch (TimeoutException)
-        {
-            App.Log("等待持续 ping 进程退出超时");
         }
         catch (InvalidOperationException)
         {
@@ -85,14 +98,11 @@ internal sealed class ContinuousPingSession : IAsyncDisposable
         {
             try
             {
-                await _readTask.WaitAsync(StopTimeout);
-            }
-            catch (OperationCanceledException)
-            {
-            }
-            catch (TimeoutException)
-            {
-                App.Log("等待持续 ping 输出读取结束超时");
+                bool completed = await Task.WhenAny(_readTask, Task.Delay(StopTimeout)) == _readTask;
+                if (!completed)
+                {
+                    App.Log("等待持续 ping 输出读取结束超时");
+                }
             }
             catch (Exception ex)
             {
@@ -112,7 +122,7 @@ internal sealed class ContinuousPingSession : IAsyncDisposable
         await StopAsync();
     }
 
-    private static async Task ReadOutputAsync(
+    private async Task ReadOutputAsync(
         Process process,
         CancellationToken cancellationToken,
         Action<PingResult> onResult,
@@ -152,7 +162,7 @@ internal sealed class ContinuousPingSession : IAsyncDisposable
         }
     }
 
-    private static PingResult? TryParseResultLine(string line)
+    private PingResult? TryParseResultLine(string line)
     {
         string trimmedLine = line.Trim();
         if (trimmedLine.Length == 0)
@@ -166,13 +176,13 @@ internal sealed class ContinuousPingSession : IAsyncDisposable
             string value = match.Groups[1].Success ? match.Groups[1].Value : match.Groups[2].Value;
             if (long.TryParse(value, out long milliseconds))
             {
-                return new PingResult(true, milliseconds, line, DateTime.Now);
+                return new PingResult(true, milliseconds, line, DateTime.Now, _isApipa);
             }
         }
 
         if (IsLossLine(trimmedLine))
         {
-            return new PingResult(false, null, line, DateTime.Now);
+            return new PingResult(false, null, line, DateTime.Now, _isApipa);
         }
 
         return null;
@@ -180,12 +190,13 @@ internal sealed class ContinuousPingSession : IAsyncDisposable
 
     private static bool IsLossLine(string line)
     {
-        return line.Contains("timed out", StringComparison.OrdinalIgnoreCase) ||
-               line.Contains("unreachable", StringComparison.OrdinalIgnoreCase) ||
-               line.Contains("failure", StringComparison.OrdinalIgnoreCase) ||
-               line.Contains("could not find host", StringComparison.OrdinalIgnoreCase) ||
-               line.Contains("超时", StringComparison.OrdinalIgnoreCase) ||
-               line.Contains("无法访问", StringComparison.OrdinalIgnoreCase) ||
-               line.Contains("一般故障", StringComparison.OrdinalIgnoreCase);
+        string lowerLine = line.ToLowerInvariant();
+        return lowerLine.Contains("timed out") ||
+               lowerLine.Contains("unreachable") ||
+               lowerLine.Contains("failure") ||
+               lowerLine.Contains("could not find host") ||
+               lowerLine.Contains("超时") ||
+               lowerLine.Contains("无法访问") ||
+               lowerLine.Contains("一般故障");
     }
 }
