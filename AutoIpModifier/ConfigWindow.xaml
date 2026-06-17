@@ -34,6 +34,7 @@
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
@@ -180,8 +181,20 @@
                 <ComboBox x:Name="InterfaceBox"/>
             </StackPanel>
 
+            <!-- 自动专用 IP 寻址 (APIPA) 自动修改 -->
+            <ui:CardControl Grid.Row="5" Margin="0,0,0,8"
+                            HorizontalContentAlignment="Left">
+                <StackPanel Margin="5,1,5,1">
+                    <ui:TextBlock Text="自动专用 IP 寻址自动修改" FontWeight="Bold" Margin="0,0,0,6"/>
+                    <ui:TextBlock Text="检测到 169.254.x.x (APIPA) 地址时自动触发 IP 修改"
+                                  FontSize="12" Foreground="Gray" Margin="0,0,0,6"/>
+                    <ui:ToggleSwitch x:Name="ApipaToggle"
+                                     IsChecked="True"/>
+                </StackPanel>
+            </ui:CardControl>
+
             <!-- IP 黑名单 -->
-            <ui:CardControl Grid.Row="5" HorizontalContentAlignment="Left">
+            <ui:CardControl Grid.Row="6" HorizontalContentAlignment="Left">
                 <DockPanel Margin="5,1,5,1">
                     <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,6">
                         <ui:TextBox x:Name="NewBlackIpBox" Width="140" MaxLength="15"
@@ -196,7 +209,7 @@
             </ui:CardControl>
 
             <!-- 保存 / 取消 -->
-            <StackPanel Grid.Row="6" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+            <StackPanel Grid.Row="7" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
                 <ui:Button Content="保存" Width="80" Appearance="Primary"
                            Click="SaveButton_Click"/>
                 <ui:Button Content="取消" Width="80" Appearance="Secondary"

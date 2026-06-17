@@ -1,5 +1,6 @@
-﻿using System;
+using System;
 using System.IO;
+using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows;
@@ -13,7 +14,22 @@ namespace AutoIpChanger;
 public partial class App : Application
 {
     private static bool _debugConsoleEnabled;
-
+    static App()
+    {
+        AppDomain.CurrentDomain.AssemblyResolve += CurrentDomain_AssemblyResolve;
+    }
+        
+    private static Assembly CurrentDomain_AssemblyResolve(object sender, ResolveEventArgs args)
+    {
+        var assemblyName = new AssemblyName(args.Name).Name;
+        var dllPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "libs", $"{assemblyName}.dll");
+            
+        if (File.Exists(dllPath))
+        {
+            return Assembly.LoadFrom(dllPath);
+        }
+        return null;
+    }
     protected override void OnStartup(StartupEventArgs e)
     {
         _debugConsoleEnabled = StartupArguments.IsDebugEnabled();

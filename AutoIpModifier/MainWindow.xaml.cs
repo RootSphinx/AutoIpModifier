@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
@@ -44,7 +44,8 @@ namespace AutoIpChanger
             UpdateElevationButtonState();
             _autoModifier = new AutoModifyService
             {
-                ExecuteAction = ExecuteAutoModifyAsync
+                ExecuteAction = ExecuteAutoModifyAsync,
+                AutoModifyOnApipa = _currentConfig.AutoModifyOnApipa
             };
 
             _interfaceRefreshTimer = new DispatcherTimer
@@ -79,9 +80,12 @@ namespace AutoIpChanger
             _isClosing = true;
             IsEnabled = false;
             _interfaceRefreshTimer.Stop();
-            StatusText.Text = "正在退出...";
             App.Log(reason);
 
+            // 优先隐藏窗口，让用户感觉瞬间关闭
+            //Application.Current.ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            Hide();
+            await Task.Yield();
             try
             {
                 if (_autoModifier != null)
@@ -92,8 +96,17 @@ namespace AutoIpChanger
 
                 await StopContinuousPingAsync();
 
-                // 清理浮窗和托盘（CloseFloatingWindow 内部会调用 RemoveTrayIcon）
-                Dispatcher.Invoke(CloseFloatingWindow);
+                // 清理浮窗和托盘（不用 CloseFloatingWindow，避免其内部 ShowMainWindow 重新显示窗口）
+                Dispatcher.Invoke(() =>
+                {
+                    if (_floatingWindow != null)
+                    {
+                        _floatingWindow.Closed -= FloatingWindow_Closed;
+                        _floatingWindow.Close();
+                        _floatingWindow = null;
+                    }
+                    RemoveTrayIcon();
+                });
             }
             finally
             {
@@ -483,13 +496,14 @@ namespace AutoIpChanger
             if (firstHost > lastHost)
                 throw new InvalidOperationException("子网内没有可用的主机地址（掩码可能为 255.255.255.255）");
 
-            Random random = Random.Shared; // 线程安全的随机数生成器
+            //andom random = Random.Shared; // 线程安全的随机数生成器
+            Random random = new();
 
             for (int attempt = 0; attempt < 100; attempt++)
             {
                 // 生成 [firstHost, lastHost] 范围内的随机 IP
                 long range = (long)lastHost - firstHost + 1;
-                uint randomIp = (uint)(random.NextInt64(range) + firstHost);
+                uint randomIp = (uint)(random.Next((int)range) + firstHost);
 
                 // 避免生成网关本身（可选，验证方法通常也会拒绝，但提前跳过可减少无效尝试）
                 if (randomIp == gateway)
@@ -638,6 +652,10 @@ namespace AutoIpChanger
             if (configWindow.ShowDialog() == true)
             {
                 LoadConfig();
+                if (_autoModifier != null)
+                {
+                    _autoModifier.AutoModifyOnApipa = _currentConfig.AutoModifyOnApipa;
+                }
                 RefreshMainIpView();
                 UpdateCurrentIpText();
                 await EnsureContinuousPingAsync();
@@ -769,7 +787,7 @@ namespace AutoIpChanger
             _trayIcon = new System.Windows.Forms.NotifyIcon
             {
                 Icon = appIcon,
-                Text = "AutoIpChanger - 浮窗模式",
+                Text = "AutoIpModifier - 浮窗模式",
                 Visible = true,
                 ContextMenuStrip = contextMenu
             };

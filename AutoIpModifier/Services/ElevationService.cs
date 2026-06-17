@@ -23,7 +23,7 @@ internal static class ElevationService
     public static ElevationResult RestartAsAdministrator(string ipText, bool preserveDebugConsole, out string error)
     {
         error = string.Empty;
-        string? executablePath = Environment.ProcessPath ?? Process.GetCurrentProcess().MainModule?.FileName;
+        string? executablePath = Process.GetCurrentProcess().MainModule?.FileName;
         if (string.IsNullOrWhiteSpace(executablePath))
         {
             error = "无法获取当前程序路径。";

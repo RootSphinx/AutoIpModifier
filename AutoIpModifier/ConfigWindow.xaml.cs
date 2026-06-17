@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.NetworkInformation;
@@ -48,6 +48,9 @@ namespace AutoIpChanger
 
             // Interface
             SelectInterface(_originalConfig.Interface);
+
+            // APIPA auto-modify toggle
+            ApipaToggle.IsChecked = _originalConfig.AutoModifyOnApipa;
 
             // BlackedIp
             BlackIpList.Items.Clear();
@@ -184,6 +187,9 @@ namespace AutoIpChanger
                 MessageBox.Show("请选择网络接口名称", "必填项", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
+
+            // APIPA auto-modify
+            config.AutoModifyOnApipa = ApipaToggle.IsChecked == true;
 
             // BlackedIp
             config.BlackedIp = new List<int>();
