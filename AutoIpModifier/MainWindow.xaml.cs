@@ -787,7 +787,7 @@ namespace AutoIpChanger
             _trayIcon = new System.Windows.Forms.NotifyIcon
             {
                 Icon = appIcon,
-                Text = "AutoIpChanger - 浮窗模式",
+                Text = "AutoIpModifier - 浮窗模式",
                 Visible = true,
                 ContextMenuStrip = contextMenu
             };
